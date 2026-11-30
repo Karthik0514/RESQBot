@@ -11,6 +11,10 @@ def mission_snapshot(world):
         "exported_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "mission": {
             "status": world.status,
+            "average_battery_percent": round(sum(world.robot_battery) / len(world.robot_battery), 1),
+            "active_robots": sum(1 for ticks in world.robot_failure_ticks if ticks <= 0),
+            "occupancy_known_cells": world.occupancy.known_cells(),
+            "lidar_scan_updates": world.occupancy.updates,
             "running": world.running,
             "complete": world.complete,
             "steps": world.steps,

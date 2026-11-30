@@ -1,7 +1,10 @@
+.venv/
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-logs/*.log
-exports/*
 .pytest_cache/
+.vscode/
+exports/*.json
+exports/*.csv
+logs/*.log
+results/*
+!results/.gitkeep

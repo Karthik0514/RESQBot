@@ -1,83 +1,44 @@
-# RESQBOT V7 — Modular Autonomous Rescue Robotics Platform
+# RESQBOT V8 — Advanced Autonomous Rescue Robotics Dashboard
+A laptop-only 2D disaster-response robotics simulation built with Python and Pygame. V8 preserves V7's multi-robot rescue simulation and adds a redesigned command dashboard, simulated 2D LiDAR, log-odds occupancy mapping and mission analytics.
 
-RESQBOT V7 is a laptop-only, 2D disaster-response robotics simulation. It retains the three-robot cooperative swarm from V6 and reorganizes the code into a maintainable multi-module Python project.
+## Features
+- Three cooperating rescue robots with shared knowledge.
+- Risk-aware A* navigation, survivor target ranking and frontier exploration.
+- Synthetic thermal survivor detection and illustrative triage categories.
+- Battery-aware return/recharge, communication telemetry and temporary fault recovery.
+- Simulated 2D LiDAR ray casting and shared log-odds occupancy grid.
+- Fleet status cards, battery telemetry, map coverage, hazard and mission metrics.
+- JSON/CSV mission export and seed-based repeatable trial runner.
 
-## 1. Requirements
-- Windows 10/11
-- Python 3.10 or newer
-- VS Code (recommended)
-
-## 2. Install and launch
-Open the extracted project folder in VS Code. In the integrated terminal:
-
+## Windows 11 / VS Code setup
+Install Python 3.10+ and open the extracted folder in VS Code:
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python main.py
 ```
+Or double-click `run_windows.bat`.
 
-If PowerShell blocks virtual-environment activation, run the install and launch commands without activating `.venv`, or use `run_windows.bat`.
+## Controls
+| Key | Action |
+|---|---|
+| SPACE | Start / pause |
+| N | New disaster map |
+| R | Reset |
+| O | Add rubble |
+| E | Export JSON/CSV |
+| L | Toggle LiDAR rays |
+| P | Toggle planned routes |
+| M | Toggle occupancy layer |
+| ESC | Quit |
 
-## 3. Controls
-- `SPACE`: Start / pause mission
-- `N`: Generate a new disaster map
-- `R`: Reset simulation
-- `O`: Add rubble near the lead robot
-- `E`: Export current mission data to JSON and CSV
-- `ESC`: Quit
+## Tests
+`python -m unittest discover -s tests -v`
 
-## 4. Project structure
+## Structure
+`resqbot/ai`, `analytics`, `core`, `mapping`, `robotics`, `services`, `simulation`, `ui`; plus `config`, `docs`, `experiments`, `results`, and `tests`.
 
-```text
-RESQBOT_V7/
-├── main.py
-├── requirements.txt\n├── pyproject.toml
-├── run_windows.bat
-├── config/
-│   └── default.json
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── ROADMAP.md
-├── exports/                 (created when exporting)
-├── logs/                    (created at runtime)
-├── tests/
-│   └── test_smoke.py
-└── resqbot/
-    ├── core/
-    │   ├── config.py
-    │   └── geometry.py
-    ├── ai/
-    │   ├── pathfinding.py\n│   └── task_allocator.py
-    ├── simulation/
-    │   └── world.py
-    ├── ui/
-    │   └── app.py
-    └── services/
-        ├── exporter.py
-        └── logging_service.py
-```
-
-## 5. Data exports
-Press `E` during a mission or while paused. RESQBOT writes:
-- `exports/mission_<timestamp>.json`: full mission snapshot, survivor records, hazard records and robot states.
-- `exports/mission_<timestamp>_robots.csv`: robot-by-robot telemetry suitable for Excel and analysis.
-
-## 6. Run tests
-```powershell
-python -m unittest discover -s tests -v
-```
-
-## 7. Current capabilities
-- Three cooperating simulated rescue robots
-- Shared survivor and hazard knowledge
-- Risk-aware A* pathfinding\n- Separate urgency-and-distance task-allocation policy
-- Evolving hazard zones and dynamic replanning
-- Synthetic thermal survivor detection and priority labels
-- Simulated battery consumption, automatic return/recharge, and temporary breakdowns
-- Mission status, coverage and swarm telemetry
-- JSON/CSV export and runtime logs
-
-## Important limitations
-All maps, rubble, fire, survivors, sensors, radio links, battery consumption, temporary failures, detection confidence and triage labels are synthetic. Triage is not a medical assessment. "Assisted" means a simulated robot reached and marked a survivor cell; it does not physically rescue anyone. This is an academic simulation, not a deployable rescue system.
+## Academic limitations
+This is an academic simulation, not a validated physical rescue robot. Maps, LiDAR, thermal detections, triage labels, hazards, communication, battery consumption and failures are synthetic. Triage labels are not medical assessments. “Assisted” means a simulated robot reached and marked a survivor grid cell; no physical rescue occurs. The LiDAR and occupancy grid are simplified educational models.

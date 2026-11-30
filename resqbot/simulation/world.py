@@ -6,6 +6,8 @@ from resqbot.core.config import *
 from resqbot.core.geometry import inside, manhattan
 from resqbot.ai.pathfinding import astar
 from resqbot.ai.task_allocator import rank_survivors
+from resqbot.robotics.lidar import cast_scan
+from resqbot.mapping.occupancy_grid import OccupancyGrid
 
 class RescueWorld:
     def __init__(self, seed=None):
@@ -44,6 +46,8 @@ class RescueWorld:
         self.status = "Ready for deployment"
         self.last_move = 0
         self.explored_count = 0
+        self.occupancy = OccupancyGrid(COLS, ROWS)
+        self.lidar_scans = [[], [], []]
         self.generate()
 
     def generate(self):
@@ -75,6 +79,8 @@ class RescueWorld:
         self.steps = self.distance = 0
         self.running = self.complete = False
         self.explored_count = 0
+        self.occupancy = OccupancyGrid(COLS, ROWS)
+        self.lidar_scans = [[], [], []]
 
         # Boundary walls
         for x in range(COLS):
@@ -112,7 +118,15 @@ class RescueWorld:
             self.hazards.discard(home)
             self.survivors.discard(home)
         self._sense()
+        self.update_lidar_scans()
         self.status = "Environment generated — press SPACE to deploy"
+
+    def update_lidar_scans(self):
+        """Update robot range scans and shared log-odds occupancy estimate."""
+        for idx, position in enumerate(self.robot_positions):
+            scan=cast_scan(position,self.walls,COLS,ROWS,LIDAR_RANGE,LIDAR_RAYS)
+            self.lidar_scans[idx]=scan
+            self.occupancy.update_scan(scan)
 
     def _line_of_sight(self, target):
         """Grid ray check: solid rubble blocks the simulated thermal signal."""
@@ -310,8 +324,10 @@ class RescueWorld:
                         self.status = f"Robot {idx+1} temporarily disabled by severe hazard — tasks reassigned"
 
         self.robot = self.robot_positions[0]
+        self.update_lidar_scans()
         self._evolve_hazards()
         self._sense()
+        self.update_lidar_scans()
         self.explored_count = len([p for p in self.visible if p not in self.known_blocked])
 
         if (len(self.rescued) == len(self.survivors)
