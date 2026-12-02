@@ -8,3 +8,5 @@ exports/*.csv
 logs/*.log
 results/*
 !results/.gitkeep
+
+.streamlit/secrets.toml
